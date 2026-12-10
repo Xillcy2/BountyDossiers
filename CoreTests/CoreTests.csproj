@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Unit tests of Core/, which uses nothing from the game: a plain program, so it builds in seconds. Exit code = the number of failures.
+       mutate.py breaks each rule on purpose and needs a test to fail every time. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <CoreDir Condition="'$(CoreDir)' == ''">..\Core</CoreDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(CoreDir)\*.cs" LinkBase="Core" />
+  </ItemGroup>
+</Project>

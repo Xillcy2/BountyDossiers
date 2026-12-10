@@ -1,0 +1,9 @@
+{
+  "id": "BountyDossiersTest",
+  "apiVersion": 4,
+  "version": "0.1.0",
+  "gameVersion": ">=0.25.0",
+  "assemblies": ["BountyDossiersTest.dll"],
+  "entry": "BountyDossiersTest.TestMod",
+  "dependencies": ["BountyDossiers"]
+}
