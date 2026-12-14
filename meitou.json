@@ -1,8 +1,8 @@
 {
   "id": "BountyDossiers",
-  "apiVersion": 6,
-  "version": "0.1.5",
-  "gameVersion": ">=0.27.0",
+  "apiVersion": 9,
+  "version": "0.1.7",
+  "gameVersion": ">=0.28.2",
   "assemblies": [
     "BountyDossiers.dll"
   ],

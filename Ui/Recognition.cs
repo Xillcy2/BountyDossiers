@@ -11,12 +11,14 @@ namespace BountyDossiers.Ui;
 internal static class Recognition
 {
     static readonly Type? Interface = AccessTools.TypeByName("Meitou.Game.PlayerInterface");
-    static readonly FieldInfo? Session = Interface is null ? null : AccessTools.Field(Interface, "Session");
+    /// <summary>Internal <c>PlayerInterface.Session</c>, a <see cref="ClientSession"/> since Meitou 0.28 (a local game's <see cref="WorldSession"/>, or a
+    /// multiplayer client's replica without a world, where nothing is marked).</summary>
+    static readonly PropertyInfo? Session = Interface is null ? null : AccessTools.Property(Interface, "Session");
 
     internal static MethodBase? Target() => Interface is null ? null
         : AccessTools.Method(Interface, "ShownName", [typeof(CharacterSnapshot), typeof(ShownPlace)]);
 
-    internal static string? Missing() => Session?.FieldType == typeof(WorldSession) ? null : "PlayerInterface.Session";
+    internal static string? Missing() => Session?.PropertyType == typeof(ClientSession) ? null : "PlayerInterface.Session";
 
     internal static void Postfix(object __instance, CharacterSnapshot __0, ShownPlace __1, ref string __result)
     {

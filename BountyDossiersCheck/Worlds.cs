@@ -65,7 +65,7 @@ static class Lab
     internal static readonly MethodInfo BuildTown = Pop.GetMethod("BuildTown", Any)!, LoadTown = Pop.GetMethods(Any).Single(m => m.Name == "Load"
         && m.GetParameters() is { Length: 3 } p && p[0].ParameterType == typeof(World) && p[1].ParameterType == typeof(TownSite)),
         EnsurePoolsMethod = Pop.GetMethod("EnsurePools", Any)!, HoldsSquads = Pop.GetMethod("HoldsSquads", Any, [typeof(World), typeof(int)])!,
-        PlayerFaction = Pop.GetMethod("PlayerFactionOf", Any)!,
+
         SpawnSquad = Pop.GetMethods(Any).Single(m => m.Name == "SpawnSquad" && m.GetParameters() is { Length: > 4 } p && p[1].Name == "built"),
         BuildOne = Pop.GetMethod("BuildOne", Any)!;
     internal static readonly FieldInfo States = Pop.GetField("_states", Any)!;
@@ -195,9 +195,9 @@ static class Lab
         if (repopulate) return new Plan("new version's people not made yet", []);
         if (Members.VersionWaiting(pop, site)) return new Plan("new version waiting", []);
 
-        int player = (int)PlayerFaction.Invoke(pop, [world])!;
+        // As PopulationSystem.Load asks it since Meitou 0.28 (seats: the player faction is the one that plays the town's site).
         object built = BuildTown.Invoke(pop, [site, 0L, world.Seed, world.Walkability, false,
-            world.Fixtures.PlayerOwnedIn(data, site.Index, player), data.ResidentAdmit(site.Index, player)])!;
+            data.PlayerOwnedIn(world, site.Index), data.ResidentAdmit(site.Index, data.PlayerFactionAt(world, site.Index))])!;
         var people = new List<Person>();
         foreach (object squad in (IEnumerable)Get(built, "Squads")!)
         {

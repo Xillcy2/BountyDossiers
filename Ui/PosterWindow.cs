@@ -36,6 +36,7 @@ internal static class PosterWindow
 
     internal static void Register(ModContext c, string folder)
     {
+        ModWindowStyling.MeitouWindowTheme.Install(c, Screen);
         s_context = c;
         (Send, Tick) = (c.Enqueue, () => c.Tick);
         Figure.Editor = () => c.Interface.IsOpen(ModScreen.CharacterEditor);
