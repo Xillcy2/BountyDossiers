@@ -58,14 +58,14 @@ internal static class LookLock
         finally { t_ours--; }
     }
 
-    /// <summary>The private five-argument Create every rolled look goes through, or null.</summary>
+    /// <summary>The private seven-argument Create every rolled look goes through, or null.</summary>
     internal static MethodBase? Target() => typeof(GeneratedAppearances).GetMethods(BindingFlags.Instance | BindingFlags.NonPublic)
         .OnlyOne(m => m.Name == "Create" && m.ReturnType == typeof(CharacterAppearance)
-            && m.GetParameters().Select(x => x.Name).SequenceEqual(["recordId", "factionId", "seed", "templateId", "raceOverride"]));
+            && m.GetParameters().Select(x => x.ParameterType).SequenceEqual(new[] { typeof(string), typeof(string), typeof(int), typeof(string), typeof(IReadOnlyList<GameReference>), typeof(bool?), typeof(IReadOnlySet<string>) }));
 
-    /// <summary>Harmony matches the parameters by name.</summary>
+    /// <summary>Bind the race override by position because its parameter name changed.</summary>
     public static bool Prefix(GeneratedAppearances __instance, string recordId, ref string? factionId, ref int seed, string? templateId,
-        ref IReadOnlyList<GameReference>? raceOverride, ref CharacterAppearance? __result)
+        ref IReadOnlyList<GameReference>? __4, ref CharacterAppearance? __result)
     {
         if (templateId is null || Base is not { } always || !always.Identities.TryGetValue(recordId, out var who)) return true;
 
@@ -81,7 +81,7 @@ internal static class LookLock
             Interlocked.Increment(ref NotRebuilt);
         }
 
-        (seed, factionId, raceOverride) = (who.Seed, who.Faction, who.RaceOverride);
+        (seed, factionId, __4) = (who.Seed, who.Faction, who.RaceOverride);
         return true;
     }
 

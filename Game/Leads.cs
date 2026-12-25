@@ -211,38 +211,22 @@ internal sealed class Leads
         if (groups.Count == 0) return [];
         if (Members.MissingForRoaming.Length > 0 || pop.WildSites.Count == 0) return null;
 
-        var zones = PopulationSystem.TownZones(data);
+        var side = Members.Side(pop, world);
         var found = new SortedDictionary<int, BiomeGroupData>();
         foreach (var sector in pop.WildSites)
             if (sector.Kind == WildKind.Sector && groups.TryGetValue(sector.Group, out var group) && !found.ContainsKey(sector.Group)
-                && SectorSends(pop, data, sector, zones)) found[sector.Group] = group;
+                && SectorSends(pop, data, sector, side)) found[sector.Group] = group;
         return [.. found.Values];
     }
 
     /// <summary>Whether a sector sends out its biome's squads at all (the checks at the start of the game's <c>BuildSector</c>).</summary>
-    internal static bool SectorSends(PopulationSystem pop, PopulationData data, WildSite sector, HashSet<ZoneCoordinate> townZones)
+    internal static bool SectorSends(PopulationSystem pop, PopulationData data, WildSite sector, object side)
     {
-        if (townZones.Contains(sector.Zone)) return false;
+        if (Members.Occupied(side, sector.Zone)) return false;
 
         var (minX, minZ, maxX, maxZ) = WeatherAreas.CellRect(sector.Zone.X, sector.Zone.Y);
         var centre = new Vector2((minX + maxX) / 2, (minZ + maxZ) / 2);
-        if (data.PlayerFaction >= 0 && NearestTown(data, centre) is { } near && data.SiteFactions[near.Index] == data.PlayerFaction) return false;
-        return Members.OwnNest(pop, sector, centre) is not { RoamingSquads.Count: > 0 };
-    }
-
-    /// <summary>The game's own nearest town (<c>PopulationSystem.NearestTown</c>): never a nest marker, a point of interest or a null town.</summary>
-    static TownSite? NearestTown(PopulationData data, Vector2 at)
-    {
-        TownSite? best = null;
-        float least = float.MaxValue;
-        foreach (var s in data.Sites)
-        {
-            if (s.Town.Type is TownType.NestMarker or TownType.PointOfInterest or TownType.Null) continue;
-            float d = Vector2.Distance(at, new Vector2(s.Position.X, s.Position.Z));
-            if (d < least) (best, least) = (s, d);
-        }
-
-        return best;
+        return Members.Sends(pop, data, sector, centre, side);
     }
 
     #endregion

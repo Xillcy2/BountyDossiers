@@ -1,5 +1,5 @@
-Bounty Dossiers 0.1.7
-Needs the newest Meitou. Built and tested on 0.28.2. In 0.1.7 the likeness confirmation works again on Meitou 0.28.2.
+Bounty Dossiers 0.1.10
+Made for Meitou 0.48.0: the dossier draws its page and buttons again in the Meitou interface style, the figure on the dossier shows again, and likenesses are for sale again.
 
 BOUNTY DOSSIERS - a code mod for Meitou (Kenshi)
 ================================================
@@ -86,4 +86,5 @@ GOOD TO KNOW
 
 REQUIREMENTS AND INSTALL
 ------------------------
-Requires the newest Meitou (built and tested on 0.28.2; needs 0.28.2 or newer). No other mod is needed. With Quest Log 2.4.0, successful dossier purchases can add bounties to the journal.
+Requires the newest Meitou (built and tested on 0.48.0; needs 0.48.0 or newer). No other mod is needed. With Quest Log 2.4.0, successful dossier purchases can add bounties to the journal.
+Source https://github.com/Xillcy2/BountyDossiers

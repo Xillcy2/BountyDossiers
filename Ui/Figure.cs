@@ -58,9 +58,12 @@ internal static class Figure
         Studio = Renderer?.GetProperty("StageStudio", Any), GpuOf = Renderer?.GetProperty("Gpu", Any), LookOf = Renderer?.GetProperty("Look", Any),
         Casters = Renderer?.GetProperty("StageCasters", Any);
     static readonly MethodInfo? Draw = One(Renderer, "DrawStage", []), ResolveStage = One(Renderer, "ResolveStage", []),
-        Scale = One(Renderer, "StageScale"), LiveIndex = One(Renderer, "StageLiveIndex"),
+        Scale = One(Renderer, "StageScale"), LiveIndex = One(Renderer, "LiveIndex"),
         Targets = One(Resolve, "Targets");
-    static readonly FieldInfo? PlayerOf = Host?.GetField("Player", Any), PainterOf = PlayerOf?.FieldType.GetField("UiPainter", Any);
+    static readonly FieldInfo? PlayerOf = Host?.GetField("Player", Any);
+
+    /// <summary>The interface's pictures. Not its UiPainter: that is made only when the original's style is drawn, so in the Meitou style there is none.</summary>
+    static readonly PropertyInfo? PainterOf = PlayerOf?.FieldType.GetProperty("UiTextures", Any);
     /// <summary>The feed's game host (its primary constructor's field): the hooked list's owner is the feed, the interface hangs off the host.</summary>
     static readonly FieldInfo? FeedHost = Host is null ? null : Feed?.GetFields(Any).FirstOrDefault(f => f.FieldType == Host);
 
@@ -71,12 +74,12 @@ internal static class Figure
         foreach (var (name, member) in new (string, MemberInfo?)[]
         {
             ("StageRequest", Request), ("StageView", View), ("StageStudio", Studio), ("Gpu", GpuOf), ("Look", LookOf), ("StageCasters", Casters), ("DrawStage", Draw), ("ResolveStage", ResolveStage),
-            ("StageScale", Scale), ("StageLiveIndex", LiveIndex), ("PreviewResolve.Targets", Targets), ("GameHost.Player", PlayerOf), ("PlayerInterface.UiPainter", PainterOf), ("CharacterFeed's GameHost", FeedHost),
+            ("StageScale", Scale), ("LiveIndex", LiveIndex), ("PreviewResolve.Targets", Targets), ("GameHost.Player", PlayerOf), ("PlayerInterface.UiTextures", PainterOf), ("CharacterFeed's GameHost", FeedHost),
         })
             if (member is null) gone.Add(name);
         if (Request?.SetMethod is null || View?.SetMethod is null || Studio?.SetMethod is null || Casters?.SetMethod is null)
             gone.Add("a StageRequest/StageView/StageStudio/StageCasters setter");
-        if (PainterOf is not null && PainterOf.FieldType != typeof(UiPainter)) gone.Add("UiPainter's type");
+        if (PainterOf is not null && PainterOf.PropertyType != typeof(UiTextureStore)) gone.Add("UiTextures' type");
         return gone.Count == 0 ? null : string.Join(", ", gone);
     }
 
@@ -99,7 +102,7 @@ internal static class Figure
     static bool s_on;
     static int s_failed;
     static Wanted? s_wanted;
-    static (Wanted Of, UiPainter Painter, string Name)? s_drawn;
+    static (Wanted Of, UiTextureStore Painter, string Name)? s_drawn;
     static long s_asked, s_names;
 
     /// <summary>What the target holds: the picture it was made for, and its name.</summary>
@@ -196,7 +199,7 @@ internal static class Figure
         catch (Exception) { }
     }
 
-    static UiPainter? Painter() => s_host is { } host && PlayerOf!.GetValue(host) is { } player ? PainterOf!.GetValue(player) as UiPainter : null;
+    static UiTextureStore? Painter() => s_host is { } host && PlayerOf!.GetValue(host) is { } player ? PainterOf!.GetValue(player) as UiTextureStore : null;
 
     /// <summary>What to draw this frame. The window must still show the same opening in the running world, or nothing is drawn (the title, a load).</summary>
     static Wanted? Now()

@@ -197,7 +197,7 @@ static class Lab
 
         // As PopulationSystem.Load asks it since Meitou 0.28 (seats: the player faction is the one that plays the town's site).
         object built = BuildTown.Invoke(pop, [site, 0L, world.Seed, world.Walkability, false,
-            data.PlayerOwnedIn(world, site.Index), data.ResidentAdmit(site.Index, data.PlayerFactionAt(world, site.Index))])!;
+            data.PlayerOwnedIn(world, site.Index), data.ResidentAdmit(site.Index, data.PlayerFactionAt(world, site.Index)), null, world.Tick])!;
         var people = new List<Person>();
         foreach (object squad in (IEnumerable)Get(built, "Squads")!)
         {

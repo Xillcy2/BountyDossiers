@@ -53,13 +53,31 @@ internal static class Members
 
     #region The wild
 
-    static readonly MethodInfo? OwnNestMethod = Pop.GetMethod("OwnNest", Any, [typeof(WildSite), typeof(System.Numerics.Vector2)]);
+    // Use the same outposts, allied player factions and occupied zones as BuildSector.
+    static readonly MethodInfo? SideOf = Pop.GetMethod("SideOf", Any, [typeof(World)]);
+    static readonly PropertyInfo? Towns = SideOf?.ReturnType.GetProperty("Towns", Any);
+    static readonly PropertyInfo? Zones = SideOf?.ReturnType.GetProperty("TownZones", Any);
+    static readonly MethodInfo? IsPlayer = SideOf?.ReturnType.GetMethod("IsPlayer", Any, [typeof(int)]);
+    static readonly MethodInfo? OwnNestMethod = Towns is null ? null : Pop.GetMethod("OwnNest", Any,
+        [typeof(WildSite), typeof(System.Numerics.Vector2), Towns.PropertyType]);
+    static readonly MethodInfo? Nearest = Towns is null ? null : Pop.GetMethod("NearestTown", Any,
+        [typeof(PopulationData), typeof(System.Numerics.Vector2), Towns.PropertyType, typeof(float).MakeByRefType()]);
+    static readonly PropertyInfo? Owner = Nearest is null ? null : Nullable.GetUnderlyingType(Nearest.ReturnType)?.GetProperty("Faction", Any);
 
-    internal static readonly string[] MissingForRoaming = Missing((OwnNestMethod?.ReturnType == typeof(TownData), "PopulationSystem.OwnNest(sector, centre)"));
+    internal static readonly string[] MissingForRoaming = Missing(
+        (OwnNestMethod?.ReturnType == typeof(TownData), "PopulationSystem.OwnNest(sector, centre, towns)"),
+        (Zones?.PropertyType == typeof(HashSet<ZoneCoordinate>), "PlayerSide.TownZones"),
+        (IsPlayer?.ReturnType == typeof(bool) && Owner?.PropertyType == typeof(int), "NearestTown player ownership"));
 
-    /// <summary>The nest that is a sector's own town, or null.</summary>
-    internal static TownData? OwnNest(PopulationSystem pop, WildSite sector, System.Numerics.Vector2 centre) =>
-        (TownData?)OwnNestMethod!.Invoke(pop, [sector, centre]);
+    internal static object Side(PopulationSystem pop, World world) => SideOf!.Invoke(pop, [world])!;
+    internal static bool Occupied(object side, ZoneCoordinate zone) => ((HashSet<ZoneCoordinate>)Zones!.GetValue(side)!).Contains(zone);
+    internal static bool Sends(PopulationSystem pop, PopulationData data, WildSite sector, System.Numerics.Vector2 centre, object side)
+    {
+        var towns = Towns!.GetValue(side);
+        var near = Nearest!.Invoke(null, [data, centre, towns, null]);
+        if (near != null && (bool)IsPlayer!.Invoke(side, [Owner!.GetValue(near)])!) return false;
+        return OwnNestMethod!.Invoke(pop, [sector, centre, towns]) is not TownData { RoamingSquads.Count: > 0 };
+    }
 
     static readonly FieldInfo? KeptField = Field(Pop, "_keptWild");
     static readonly PropertyInfo? KeptStored = KeptField?.FieldType.GetGenericArguments() is [_, { IsGenericType: true } list]

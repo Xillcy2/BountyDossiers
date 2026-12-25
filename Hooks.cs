@@ -36,7 +36,7 @@ internal static class Hooks
         // The colour hook goes first: see ColourLock.
         new(ColourLock, "CharacterAssembly.FactionRecord(cold)", Game.ColourLock.Target,
             Postfix: new HarmonyMethod(typeof(Game.ColourLock), nameof(Game.ColourLock.Postfix))),
-        new(LookLock, "GeneratedAppearances.Create(recordId, factionId, seed, templateId, raceOverride)", Game.LookLock.Target,
+        new(LookLock, "GeneratedAppearances.Create(recordId, factionId, seed, templateId, explicitRaceOverride, female, allowedRaces)", Game.LookLock.Target,
             Prefix: new HarmonyMethod(typeof(Game.LookLock), nameof(Game.LookLock.Prefix))),
 
         // Last of all: NUE draws its own figure in its postfixes of the same methods.

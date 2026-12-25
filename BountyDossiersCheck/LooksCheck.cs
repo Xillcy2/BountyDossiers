@@ -231,7 +231,7 @@ static class LooksCheck
             want[id] = Print.Finished(PosterOf(b, id));
         }
 
-        Say.Check(covered.Count == 314 && stores.Count == covered.Count, $"5.5 with the hook on, {stores.Count} of {covered.Count} covered targets can be locked (314 in M0)");
+        Say.Check(covered.Count == 392 && stores.Count == covered.Count, $"5.5 with the hook on, {stores.Count} of {covered.Count} covered targets can be locked (392 in base game 0.43.3)");
 
         // 5.5: without the hook nobody is locked.
         Lab.Lock(false);

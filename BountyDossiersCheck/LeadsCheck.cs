@@ -183,7 +183,7 @@ static class LeadsCheck
                 int got = 0, built = 0;
                 for (ulong key = 1; key <= 40; key++)
                 {
-                    if (Lab.BuildOne.Invoke(pop, [template, -1, null, key * 1_000_003, 622UL, Vector2.Zero, 0]) is not { } one) continue;
+                    if (Lab.BuildOne.Invoke(pop, [template, -1, null, key * 1_000_003, 622UL, Vector2.Zero, 0, null, -1, null, world.Tick]) is not { } one) continue;
                     built++;
                     if (((IEnumerable)Lab.Get(one, "Members")!).Cast<object>().Any(m => ((MemberPlan)Lab.Get(m, "Plan")!).RecordId == id)) got++;
                 }
@@ -206,12 +206,12 @@ static class LeadsCheck
         Say.Check(may == 0 || without > 0, $"6.3 control: {without} of {may} squads that need not include the target were made without them at least once");
 
         // 6.4.
-        var zones = PopulationSystem.TownZones(data);
+        var zones = Members.Side(pop, world);
         var sectors = pop.WildSites.Where(s => s.Kind == WildKind.Sector).ToList();
         var buildSector = M("BuildSector");
         object share = M("WorldShareOf").Invoke(pop, [world])!;
         List<object> Make(WildSite site, ulong seed) => ((IEnumerable)Lab.Get(buildSector.Invoke(pop,
-            [site, 0L, seed, world.Walkability, null, Array.Empty<Vector2>(), null, share, -1, int.MaxValue])!, "Squads")!).Cast<object>().ToList();
+            [site, 0L, seed, world.Walkability, null, Array.Empty<Vector2>(), zones, null, share, -1, int.MaxValue, null, world.Tick])!, "Squads")!).Cast<object>().ToList();
         bool Spawns(WildSite s) => PopulationSystem.HomelessCount(data.Biomes!.Groups[s.Group], pop.Settings.PopulationMultiplier) >= 1
             && data.Biomes.Groups[s.Group].HomelessSpawns.Any(e => e.V0 > 0);
         var closed = sectors.Where(s => Spawns(s) && !Leads.SectorSends(pop, data, s, zones)).ToList();
